@@ -18,6 +18,7 @@
 
 #include "pch.h"
 #include "hd_text.h"
+#include "hd_text/item_box.h"
 #include "d2/common.h"
 #include "d2/stubs.h"
 #include "modules/mini_map.h"
@@ -476,6 +477,42 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 
 		m_object_bg->setFlags(6);
 		m_object_bg->setExtra({ ext_normal, 1.0f - ext_normal });
+	}
+
+	const auto style = rect_transparency != 2 ? item_box::getStyle(item_box::findStyle(str)) : nullptr;
+	if (style) {
+		const bool hovered = rect_transparency == 5;
+		// The label row is as wide as the text + 10, so neighbouring boxes never overlap.
+		const float pad_x = 5.0f;
+		text_pos.x += padding.x - pad_x;
+		back_pos.x += padding.x - pad_x;
+		padding.x = pad_x;
+		const glm::vec2 box = size + padding * 2.0f;
+		const float line = style->thickness;
+
+		const auto pushRect = [&](glm::vec2 rect_pos, glm::vec2 rect_size, uint32_t rect_color) {
+			m_object_bg->setFlags(2);
+			m_object_bg->setPosition(rect_pos);
+			m_object_bg->setSize(rect_size);
+			m_object_bg->setColor(rect_color, 1);
+			App.context->pushObject(m_object_bg);
+		};
+		pushRect(back_pos + line, box - line * 2.0f, hovered ? item_box::lighten(style->background, 0.25f) : style->background);
+		if (line > 0.0f && (style->border & 0xFF)) {
+			const uint32_t border = hovered ? item_box::lighten(style->border, 0.35f) : style->border;
+			pushRect(back_pos, { box.x, line }, border);
+			pushRect({ back_pos.x, back_pos.y + box.y - line }, { box.x, line }, border);
+			pushRect({ back_pos.x, back_pos.y + line }, { line, box.y - line * 2.0f }, border);
+			pushRect({ back_pos.x + box.x - line, back_pos.y + line }, { line, box.y - line * 2.0f }, border);
+		}
+
+		font->setShadow(item_box::isDark(style->background) ? 1 : 0);
+		font->setMasking(false);
+		font->setAlign(TextAlign::Center);
+		font->setSingleColor(true);
+		font->drawText(str, text_pos + padding, style->text, true);
+		font->setSingleColor(false);
+		return true;
 	}
 
 	m_object_bg->setPosition(back_pos);

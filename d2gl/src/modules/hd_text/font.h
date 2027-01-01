@@ -63,6 +63,7 @@ class Font {
 
 	uint32_t m_line_count = 0;
 	bool m_masking = false;
+	bool m_single_color = false;
 
 public:
 	Font(GlyphSet* glyph_set, const FontCreateInfo& font_ci);
@@ -72,6 +73,7 @@ public:
 	inline void setAlign(TextAlign align) { m_align = align; }
 	inline void setShadow(uint8_t level = 0) { m_shadow_level = level; }
 	inline void setMasking(bool masking) { m_masking = masking; }
+	inline void setSingleColor(bool single_color) { m_single_color = single_color; }
 	inline void setOpacity(float opacity) { m_opacity = opacity; }
 
 	inline wchar_t getColor() { return m_color; }
@@ -87,6 +89,7 @@ public:
 
 private:
 	float drawChar(wchar_t c, glm::vec2 pos, uint32_t color);
+	float drawSockets(wchar_t c, glm::vec2 pos, uint32_t color);
 
 #ifdef _HDTEXT
 public:

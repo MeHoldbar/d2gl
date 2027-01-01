@@ -18,6 +18,7 @@
 
 #include "pch.h"
 #include "font.h"
+#include "item_box.h"
 #include "helpers.h"
 
 namespace d2gl {
@@ -41,6 +42,10 @@ glm::vec2 Font::getTextSize(const wchar_t* str, const int max_chars)
 	int line_num = 0;
 
 	while (str[char_num] != L'\0') {
+		if (const int skip = item_box::styleCodeLength(str + char_num)) {
+			char_num += skip;
+			continue;
+		}
 		if (str[char_num] == L'ÿ' && str[char_num + 1] == L'c') {
 			const auto color_code = str[char_num + 2];
 			if (g_text_colors.find(color_code) != g_text_colors.end()) {
@@ -56,6 +61,10 @@ glm::vec2 Font::getTextSize(const wchar_t* str, const int max_chars)
 				advance = 0.0f;
 				line_num++;
 			}
+		} else if (item_box::isSocketChar(str[char_num])) {
+			advance += item_box::socketWidth(str[char_num], m_font_size);
+			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
+				advance += letter_spacing;
 		} else if (auto glyph = m_glyph_set->getGlyph(str[char_num])) {
 			advance += glyph->advance * m_scale;
 			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
@@ -111,9 +120,17 @@ void Font::drawText(const wchar_t* str, glm::vec2 pos, uint32_t color, bool fram
 	int line_num = 0;
 	int trans_mask = 0x00000000;
 	while (str[char_num] != L'\0') {
+		if (const int skip = item_box::styleCodeLength(str + char_num)) {
+			char_num += skip;
+			continue;
+		}
 		if (str[char_num] == L'ÿ' && str[char_num + 1] == L'c') {
 			const auto color_code = str[char_num + 2];
 			if (g_text_colors.find(color_code) != g_text_colors.end()) {
+				if (m_single_color) {
+					char_num += 3;
+					continue;
+				}
 				if (color_code == L'\x40' || color_code == L'\x41' || color_code == L'\x42' || color_code == L'\x43') {
 					trans_mask = g_text_colors.at(color_code);
 					char_color &= 0xFFFFFF00;
@@ -148,8 +165,39 @@ void Font::drawText(const wchar_t* str, glm::vec2 pos, uint32_t color, bool fram
 	m_line_count = 0;
 }
 
+float Font::drawSockets(wchar_t c, glm::vec2 pos, uint32_t color)
+{
+	const auto layout = item_box::socketLayout(c);
+	const float size = item_box::socketDiameter(m_font_size);
+	const float step = size + item_box::socketGap(m_font_size);
+	const float width = item_box::socketWidth(c, m_font_size);
+	const int row_count = layout.rows[1] ? 2 : 1;
+	const float height = size + (row_count - 1) * step;
+	// pos.y is the text baseline; the block is centered on the capital letters.
+	const float top = pos.y - m_font_size * 0.35f - height / 2.0f;
+
+	m_object->setTexIds({ 0, 0 });
+	m_object->setTexCoord({ 0.0f, 0.0f, 1.0f, 1.0f });
+	m_object->setSize({ size, size });
+	m_object->setColor(color);
+	m_object->setExtra({ 0.52f, 1.0f });
+	m_object->setFlags(8);
+	for (int row = 0; row < row_count; row++) {
+		const int count = layout.rows[row];
+		const float left = pos.x + (width - (count * step - (step - size))) / 2.0f;
+		for (int i = 0; i < count; i++) {
+			m_object->setPosition({ left + i * step, top + row * step });
+			App.context->pushObject(m_object);
+		}
+	}
+	return width;
+}
+
 float Font::drawChar(wchar_t c, glm::vec2 pos, uint32_t color)
 {
+	if (item_box::isSocketChar(c))
+		return drawSockets(c, pos, color);
+
 	if (auto glyph = m_glyph_set->getGlyph(c)) {
 		if (c == L' ')
 			return glyph->advance * m_scale;

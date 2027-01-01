@@ -135,6 +135,13 @@ void main()
 			FragColor.rgb = v_Color2.rgb * (smoothstep(0.0, 2.0, v_TexCoord.y) / 1.4);
 			FragColor.a = v_Color1.a;
 		break;
+		case 8u: {
+			float radius = length(v_TexCoord - 0.5) * 2.0;
+			float edge = fwidth(radius) * 1.2;
+			FragColor = v_Color1;
+			FragColor.a *= smoothstep(1.0, 1.0 - edge, radius) * smoothstep(v_Extra.x - edge, v_Extra.x, radius);
+		}
+		break;
 	}
 
 	if (v_Flags.x != 3u) {
