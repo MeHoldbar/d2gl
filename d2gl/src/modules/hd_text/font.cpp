@@ -201,7 +201,8 @@ float Font::drawPotion(wchar_t c, glm::vec2 pos, uint32_t color)
 {
 	const glm::vec2 size = { item_box::potionWidth(m_font_size), item_box::potionHeight(m_font_size) };
 	m_object->setTexIds({ 0, 0 });
-	m_object->setTexCoord({ 0.0f, 0.0f, 1.0f, 1.0f });
+	// setTexCoord takes the bottom edge first; the shader draws from the top.
+	m_object->setTexCoord({ 0.0f, 1.0f, 1.0f, 0.0f });
 	m_object->setPosition({ pos.x, pos.y - m_font_size * 0.31f - size.y / 2.0f });
 	m_object->setSize(size);
 	m_object->setColor(item_box::potionColor(c) | (color & 0xFF));
