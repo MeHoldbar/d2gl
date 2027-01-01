@@ -142,6 +142,23 @@ void main()
 			FragColor.a *= smoothstep(1.0, 1.0 - edge, radius) * smoothstep(v_Extra.x - edge, v_Extra.x, radius);
 		}
 		break;
+		case 9u: {
+			vec2 p = v_TexCoord * vec2(16.0, 20.0);
+			float aa = 0.75 * length(fwidth(p));
+			float body = length(p - vec2(8.0, 12.6)) - 5.9;
+			vec2 n = abs(p - vec2(8.0, 5.6)) - vec2(1.9, 2.4);
+			float glass = min(body, max(n.x, n.y));
+			vec2 k = abs(p - vec2(8.0, 2.2)) - vec2(2.9, 1.5);
+			float cork = max(k.x, k.y);
+			float surface = mix(18.2, 7.2, v_Extra.x);
+			vec3 inside = mix(vec3(0.08, 0.07, 0.06), v_Color1.rgb, smoothstep(surface - aa * 0.5, surface + aa * 0.5, p.y));
+			float shine = smoothstep(aa, 0.0, abs(length(p - vec2(8.0, 12.6)) - 3.6) - 0.5) * step(p.x, 7.0) * step(p.y, 11.6);
+			inside = mix(inside, vec3(1.0), shine * 0.8);
+			vec3 color = mix(inside, vec3(0.96, 0.94, 0.89), smoothstep(-1.3 - aa * 0.5, -1.3 + aa * 0.5, glass));
+			color = mix(color, vec3(0.73, 0.54, 0.33), smoothstep(aa * 0.5, -aa * 0.5, cork));
+			FragColor = vec4(color, v_Color1.a * smoothstep(aa * 0.5, -aa * 0.5, min(glass, cork)));
+		}
+		break;
 	}
 
 	if (v_Flags.x != 3u) {

@@ -65,6 +65,10 @@ glm::vec2 Font::getTextSize(const wchar_t* str, const int max_chars)
 			advance += item_box::socketWidth(str[char_num], m_font_size);
 			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
 				advance += letter_spacing;
+		} else if (item_box::isPotionChar(str[char_num])) {
+			advance += item_box::potionWidth(m_font_size);
+			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
+				advance += letter_spacing;
 		} else if (auto glyph = m_glyph_set->getGlyph(str[char_num])) {
 			advance += glyph->advance * m_scale;
 			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
@@ -193,10 +197,26 @@ float Font::drawSockets(wchar_t c, glm::vec2 pos, uint32_t color)
 	return width;
 }
 
+float Font::drawPotion(wchar_t c, glm::vec2 pos, uint32_t color)
+{
+	const glm::vec2 size = { item_box::potionWidth(m_font_size), item_box::potionHeight(m_font_size) };
+	m_object->setTexIds({ 0, 0 });
+	m_object->setTexCoord({ 0.0f, 0.0f, 1.0f, 1.0f });
+	m_object->setPosition({ pos.x, pos.y - m_font_size * 0.31f - size.y / 2.0f });
+	m_object->setSize(size);
+	m_object->setColor(item_box::potionColor(c) | (color & 0xFF));
+	m_object->setExtra({ item_box::potionLevel(c), 1.0f });
+	m_object->setFlags(9);
+	App.context->pushObject(m_object);
+	return size.x;
+}
+
 float Font::drawChar(wchar_t c, glm::vec2 pos, uint32_t color)
 {
 	if (item_box::isSocketChar(c))
 		return drawSockets(c, pos, color);
+	if (item_box::isPotionChar(c))
+		return drawPotion(c, pos, color);
 
 	if (auto glyph = m_glyph_set->getGlyph(c)) {
 		if (c == L' ')

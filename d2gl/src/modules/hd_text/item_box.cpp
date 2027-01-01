@@ -92,6 +92,22 @@ float socketWidth(wchar_t c, float font_size)
 	return columns ? columns * socketDiameter(font_size) + (columns - 1) * socketGap(font_size) : 0.0f;
 }
 
+uint32_t potionColor(wchar_t c)
+{
+	// healing, mana, rejuvenation, stamina, antidote, thawing
+	static const uint32_t colors[6] = { 0xE02A2400, 0x3F6BFF00, 0xA03CF000, 0xD9D4C400, 0x3FBF4A00, 0xE8B92E00 };
+	return colors[((c - POTION_FIRST) >> 3) % 6];
+}
+
+float potionLevel(wchar_t c)
+{
+	static const float levels[8] = { 0.0f, 0.2f, 0.37f, 0.55f, 0.76f, 1.0f, 1.0f, 1.0f };
+	return levels[(c - POTION_FIRST) & 7];
+}
+
+float potionHeight(float font_size) { return font_size * 1.05f; }
+float potionWidth(float font_size) { return potionHeight(font_size) * 0.8f; }
+
 int parseStyleLine(const char* line, Style& style)
 {
 	int id = -1;
