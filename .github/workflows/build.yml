@@ -24,7 +24,7 @@ jobs:
         run: |
           $env:DIABLO_DEBUG_FOLDER = Join-Path $env:RUNNER_TEMP 'diablo'
           New-Item -ItemType Directory -Force -Path $env:DIABLO_DEBUG_FOLDER | Out-Null
-          msbuild d2gl.sln /m /t:glide3x /p:Configuration=Release /p:Platform=Win32
+          msbuild d2gl.sln /m /t:glide3x /p:Configuration=Release /p:Platform=x86
 
       - name: Upload glide3x.dll
         uses: actions/upload-artifact@v4
