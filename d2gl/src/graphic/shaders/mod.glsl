@@ -56,6 +56,7 @@ layout(location = 0) out vec4 FragColor;
 uniform sampler2D u_MapTexture;
 uniform sampler2DArray u_CursorTexture;
 uniform sampler2DArray u_FontTexture;
+uniform sampler2DArray u_ItemTexture;
 uniform sampler2D u_MaskTexture;
 
 in vec4 v_Position;
@@ -220,6 +221,7 @@ void main()
 		FragColor = vec4(v_Color1.rgb, v_Color1.a * smoothstep(aa * 0.5, -aa * 0.5, digit(p, int(v_Extra.x + 0.5)) - 1.1));
 		}
 		break;
+		case 13u: FragColor = texture(u_ItemTexture, vec3(v_TexCoord, v_TexIds.x)) * v_Color1; break;
 	}
 
 	if (v_Flags.x != 3u) {

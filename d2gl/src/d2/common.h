@@ -80,6 +80,8 @@ extern int* video_mode;
 extern bool* perspective;
 extern bool* help_menu_open;
 extern bool* skill_menu_open;
+extern bool* chat_open;
+extern uint8_t** data_tables;
 extern bool* esc_menu_open;
 extern bool* is_alt_clicked;
 extern int is_unit_hovered;

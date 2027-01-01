@@ -410,6 +410,18 @@ ImageData loadImage(const std::string& file_path, bool flipped)
 	return image;
 }
 
+ImageData loadImageFile(const std::string& file_path)
+{
+	ImageData image = { 0 };
+	std::ifstream file(file_path, std::ios::binary);
+	const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	if (!data.empty()) {
+		stbi_set_flip_vertically_on_load(false);
+		image.data = stbi_load_from_memory((const stbi_uc*)data.data(), (int)data.size(), &image.width, &image.height, &image.bit, 4);
+	}
+	return image;
+}
+
 void clearImage(ImageData& image)
 {
 	stbi_image_free(image.data);

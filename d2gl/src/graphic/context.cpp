@@ -20,6 +20,7 @@
 #include "context.h"
 #include "d2/common.h"
 #include "helpers.h"
+#include "modules/drops_page.h"
 #include "modules/hd_cursor.h"
 #include "modules/hd_text.h"
 #include "modules/mini_map.h"
@@ -202,6 +203,7 @@ Context::Context()
 	mod_pipeline_ci.bindings = {
 		{ BindingType::Texture, "u_CursorTexture", TEXTURE_SLOT_CURSOR },
 		{ BindingType::Texture, "u_FontTexture", TEXTURE_SLOT_FONTS },
+		{ BindingType::Texture, "u_ItemTexture", TEXTURE_SLOT_ITEMS },
 	};
 	if (ISGLIDE3X()) {
 		mod_pipeline_ci.bindings.push_back({ BindingType::FBTexture, "u_MapTexture", TEXTURE_SLOT_MAP, &m_game_framebuffer, 1 });
@@ -318,6 +320,7 @@ Context::Context()
 
 	modules::HDText::Instance();
 	modules::HDCursor::Instance();
+	modules::DropsPage::Instance();
 
 	wglMakeCurrent(NULL, NULL);
 	CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)Context::renderThread, reinterpret_cast<void*>(this), 0, NULL);
@@ -705,6 +708,7 @@ void Context::onStageChange()
 			flushVertices();
 			setVertexFlagW(10);
 			appendDelayedObjects();
+			modules::DropsPage::Instance().frame();
 			modules::HDCursor::Instance().draw();
 			break;
 	}
@@ -757,6 +761,8 @@ void Context::presentFrame()
 	m_command_buffer[m_frame_index].pushCommand(CommandType::Submit);
 
 	modules::HDText::Instance().update();
+	if (App.game.screen == GameScreen::Menu)
+		modules::DropsPage::Instance().leaveGame();
 
 	if (m_vertices_mod.count) {
 		m_command_buffer[m_frame_index].m_vertex_mod_count = m_vertices_mod.count;

@@ -20,6 +20,7 @@
 #include "win32.h"
 #include "d2/common.h"
 #include "helpers.h"
+#include "modules/drops_page.h"
 #include "modules/hd_cursor.h"
 #include "option/menu.h"
 
@@ -245,7 +246,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				if (Menu::instance().isVisible()) {
 					if (wParam == VK_ESCAPE || (wParam >= 0x30 && wParam <= 0x39))
 						return 0;
-				}
+				} else if (modules::DropsPage::Instance().onKey((int)wParam, (lParam & (1 << 30)) != 0))
+					return 0;
 			}
 			break;
 		}
@@ -313,6 +315,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			lParam = MAKELPARAM(x, y);
 
 			modules::HDCursor::Instance().mouseProc(uMsg);
+			if (modules::DropsPage::Instance().onMouse(uMsg, x, y))
+				return 0;
 			break;
 		}
 		case WM_MOUSEWHEEL: {
@@ -327,7 +331,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			if (App.game.screen == GameScreen::Menu) {
 				x = *d2::mouse_x_menu;
 				y = *d2::mouse_y_menu;
-			}
+			} else if (modules::DropsPage::Instance().onWheel(GET_WHEEL_DELTA_WPARAM(wParam), x, y))
+				return 0;
 
 			lParam = MAKELPARAM(x, y);
 			break;
