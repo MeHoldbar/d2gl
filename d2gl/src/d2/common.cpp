@@ -183,7 +183,7 @@ void initHooks()
 	sleep_fix.toggle(true);
 
 	if (isVer(V_113c)) {
-		const auto call = (const uint8_t*)helpers::getProcgetOffset((DLL_D2CLIENT), (), (), (), (), (), (0x827D2), (), ());
+		const auto call = (const uint8_t*)helpers::getProcOffset(DLL_D2CLIENT, 0x827D2);
 		const uint8_t original[5] = { 0xE8, 0x69, 0xF6, 0xFF, 0xFF };
 		if (call && memcmp(call, original, sizeof(original)) == 0) {
 			Patch item_drop_sound = Patch();
