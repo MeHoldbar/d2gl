@@ -1,5 +1,6 @@
 #pragma once
 
+#include "d2/structs.h"
 #include "drops.h"
 #include "graphic/object.h"
 #include "graphic/texture.h"
