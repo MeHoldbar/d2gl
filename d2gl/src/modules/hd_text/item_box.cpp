@@ -88,26 +88,8 @@ int findStyle(const wchar_t* str)
 	return found;
 }
 
-SocketLayout socketLayout(wchar_t c)
-{
-	static const int rows[6][2] = { { 1, 0 }, { 1, 1 }, { 2, 1 }, { 2, 2 }, { 3, 2 }, { 3, 3 } };
-	SocketLayout layout;
-	if (isSocketChar(c)) {
-		layout.rows[0] = rows[c - SOCKET_FIRST][0];
-		layout.rows[1] = rows[c - SOCKET_FIRST][1];
-		layout.columns = layout.rows[0];
-	}
-	return layout;
-}
-
-float socketDiameter(float font_size) { return font_size * 0.46f; }
-float socketGap(float font_size) { return font_size * 0.08f; }
-
-float socketWidth(wchar_t c, float font_size)
-{
-	const int columns = socketLayout(c).columns;
-	return columns ? columns * socketDiameter(font_size) + (columns - 1) * socketGap(font_size) : 0.0f;
-}
+int socketCount(wchar_t c) { return isSocketChar(c) ? c - SOCKET_FIRST + 1 : 0; }
+float socketSize(float font_size) { return font_size * 0.96f; }
 
 uint32_t potionColor(wchar_t c)
 {

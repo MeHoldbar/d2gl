@@ -85,6 +85,24 @@ vec3 greyscale(vec3 color, float str)
     return mix(color, vec3(g), str);
 }
 
+float seg(vec2 p, vec2 a, vec2 b) {
+vec2 d = b - a;
+return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0));
+}
+float arc(vec2 p, vec2 c, float r, float m, float h) {
+vec2 q = p - c;
+float a = abs(mod(atan(q.y, q.x) - m + 3.14159, 6.28318) - 3.14159);
+return a < h ? abs(length(q) - r) : length(length(q) * vec2(cos(a), sin(a)) - r * vec2(cos(h), sin(h)));
+}
+float digit(vec2 p, int n) {
+if (n == 1) return min(seg(p, vec2(10.6, 5.7), vec2(10.6, 14.3)), seg(p, vec2(10.6, 5.7), vec2(8.2, 7.5)));
+if (n == 2) return min(min(arc(p, vec2(10.0, 8.3), 2.6, -1.134, 1.745), seg(p, vec2(12.13, 9.79), vec2(7.5, 14.3))), seg(p, vec2(7.5, 14.3), vec2(12.7, 14.3)));
+if (n == 3) return min(arc(p, vec2(9.8, 7.85), 2.15, -0.48, 2.05), arc(p, vec2(9.8, 12.15), 2.15, 0.48, 2.05));
+if (n == 4) return min(min(seg(p, vec2(11.3, 14.3), vec2(11.3, 5.7)), seg(p, vec2(11.3, 5.7), vec2(6.9, 11.9))), seg(p, vec2(6.9, 11.9), vec2(13.2, 11.9)));
+if (n == 5) return min(min(seg(p, vec2(12.3, 5.7), vec2(8.4, 5.7)), seg(p, vec2(8.4, 5.7), vec2(7.96, 9.53))), arc(p, vec2(9.7, 11.6), 2.7, 0.131, 2.4));
+return min(abs(length(p - vec2(10.0, 11.7)) - 2.6), seg(p, vec2(7.6, 10.7), vec2(10.9, 5.7)));
+}
+
 void main()
 {
 	switch(v_Flags.x) {
@@ -194,6 +212,12 @@ void main()
 			q.y -= 6.0;
 			float lower = length(q - s * clamp(dot(q, s), 0.0, 8.485));
 			FragColor = vec4(v_Color1.rgb, v_Color1.a * smoothstep(aa * 0.5, -aa * 0.5, min(upper, lower) - 1.4));
+		}
+		break;
+		case 12u: {
+		vec2 p = v_TexCoord * 20.0;
+		float aa = 0.75 * length(fwidth(p));
+		FragColor = vec4(v_Color1.rgb, v_Color1.a * smoothstep(aa * 0.5, -aa * 0.5, digit(p, int(v_Extra.x + 0.5)) - 1.1));
 		}
 		break;
 	}

@@ -52,15 +52,9 @@ inline int styleCodeLength(const wchar_t* str)
 // Last style code in the string, or -1.
 int findStyle(const wchar_t* str);
 
-// Layout of the socket rings, relative to the font size.
-struct SocketLayout {
-	int rows[2] = { 0, 0 };
-	int columns = 0;
-};
-SocketLayout socketLayout(wchar_t c);
-float socketDiameter(float font_size);
-float socketGap(float font_size);
-float socketWidth(wchar_t c, float font_size);
+// Sockets are shown as a filled badge in the text color with the number cut out in the background color.
+int socketCount(wchar_t c);
+float socketSize(float font_size);
 
 // Potion bottle: liquid color (RRGGBB00), how full it is (0-1) and its size.
 uint32_t potionColor(wchar_t c);

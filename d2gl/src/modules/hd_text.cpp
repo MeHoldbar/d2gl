@@ -511,7 +511,9 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 		font->setMasking(false);
 		font->setAlign(TextAlign::Center);
 		font->setSingleColor(true);
+		font->setBadgeColor((hovered ? item_box::lighten(style->background, 0.25f) : style->background) | 0xFF);
 		font->drawText(str, text_pos + padding, style->text, true);
+		font->setBadgeColor(0);
 		font->setSingleColor(false);
 		return true;
 	}
