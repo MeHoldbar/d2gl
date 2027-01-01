@@ -488,8 +488,13 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 		text_pos.x += padding.x - pad_x;
 		back_pos.x += padding.x - pad_x;
 		padding.x = pad_x;
-		const glm::vec2 box = size + padding * 2.0f;
-		const float line = style->thickness;
+		// On whole screen pixels, so the border keeps its width while the screen scrolls.
+		const glm::vec2 scale = { App.viewport.size.x ? (float)App.viewport.size.x / (float)App.game.size.x : 1.0f, App.viewport.size.y ? (float)App.viewport.size.y / (float)App.game.size.y : 1.0f };
+		const glm::vec2 snapped = glm::round(back_pos * scale) / scale;
+		text_pos += snapped - back_pos;
+		back_pos = snapped;
+		const glm::vec2 box = glm::round((size + padding * 2.0f) * scale) / scale;
+		const float line = style->thickness > 0.0f ? glm::max(glm::round(style->thickness * scale.x), 1.0f) / scale.x : 0.0f;
 
 		const auto pushRect = [&](glm::vec2 rect_pos, glm::vec2 rect_size, uint32_t rect_color) {
 			m_object_bg->setFlags(2);

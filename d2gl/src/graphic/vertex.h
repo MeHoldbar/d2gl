@@ -47,7 +47,7 @@ struct Vertex {
 };
 
 struct VertexMod {
-	glm::vec<2, int16_t> position;
+	glm::vec2 position; // full precision: half floats only hold every 0.5 past 512, which swallowed thin lines
 	glm::vec2 tex_coord;
 	uint32_t color1;
 	uint32_t color2;
@@ -58,7 +58,7 @@ struct VertexMod {
 	static void bindingDescription()
 	{
 		glEnableVertexAttribArray(6);
-		glVertexAttribPointer(0, 2, GL_HALF_FLOAT, GL_FALSE, sizeof(VertexMod), (const void*)offsetof(VertexMod, position));
+		glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(VertexMod), (const void*)offsetof(VertexMod, position));
 		glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(VertexMod), (const void*)offsetof(VertexMod, tex_coord));
 		glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(VertexMod), (const void*)offsetof(VertexMod, color1));
 		glVertexAttribPointer(3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(VertexMod), (const void*)offsetof(VertexMod, color2));

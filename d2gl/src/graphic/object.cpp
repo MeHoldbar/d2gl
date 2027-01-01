@@ -37,18 +37,18 @@ Object::Object(glm::vec2 position, glm::vec2 size)
 void Object::setPosition(glm::vec2 position)
 {
 	m_position = position;
-	m_vertices[0].position = { glm::detail::toFloat16(m_position.x), glm::detail::toFloat16(m_position.y) };
-	m_vertices[1].position = { glm::detail::toFloat16(m_position.x + m_size.x), glm::detail::toFloat16(m_position.y) };
-	m_vertices[2].position = { glm::detail::toFloat16(m_position.x + m_size.x), glm::detail::toFloat16(m_position.y + m_size.y) };
-	m_vertices[3].position = { glm::detail::toFloat16(m_position.x), glm::detail::toFloat16(m_position.y + m_size.y) };
+	m_vertices[0].position = { m_position.x, m_position.y };
+	m_vertices[1].position = { m_position.x + m_size.x, m_position.y };
+	m_vertices[2].position = { m_position.x + m_size.x, m_position.y + m_size.y };
+	m_vertices[3].position = { m_position.x, m_position.y + m_size.y };
 }
 
 void Object::setSize(glm::vec2 size)
 {
 	m_size = size;
-	m_vertices[1].position.x = glm::detail::toFloat16(m_position.x + m_size.x);
-	m_vertices[2].position = { glm::detail::toFloat16(m_position.x + m_size.x), glm::detail::toFloat16(m_position.y + m_size.y) };
-	m_vertices[3].position.y = glm::detail::toFloat16(m_position.y + m_size.y);
+	m_vertices[1].position.x = m_position.x + m_size.x;
+	m_vertices[2].position = { m_position.x + m_size.x, m_position.y + m_size.y };
+	m_vertices[3].position.y = m_position.y + m_size.y;
 }
 
 void Object::setTexCoord(glm::vec4 tex_coord)
