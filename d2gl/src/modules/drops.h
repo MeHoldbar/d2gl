@@ -59,6 +59,8 @@ public:
 	// y is the middle of the capital letters
 	virtual void text(Font font, const std::string& str, float x, float y, Align align, uint32_t color) = 0;
 	virtual float textWidth(Font font, const std::string& str) = 0;
+	// size of one screen pixel; lines are placed on whole pixels so none gets lost
+	virtual float pixel() = 0;
 };
 
 class Tracker {

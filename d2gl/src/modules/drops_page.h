@@ -37,6 +37,7 @@ public:
 	void icon(const drops::Icon& icon, float x, float y, float w, float h, uint32_t color) override;
 	void text(drops::Font font, const std::string& str, float x, float y, drops::Align align, uint32_t color) override;
 	float textWidth(drops::Font font, const std::string& str) override;
+	float pixel() override;
 
 private:
 	bool isShown();

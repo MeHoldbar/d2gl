@@ -315,4 +315,9 @@ float DropsPage::textWidth(drops::Font font, const std::string& str)
 	return HDText::Instance().getFont(fontId(font))->getTextSize(widen(str).c_str()).x;
 }
 
+float DropsPage::pixel()
+{
+	return App.viewport.size.x ? (float)App.game.size.x / (float)App.viewport.size.x : 1.0f;
+}
+
 }

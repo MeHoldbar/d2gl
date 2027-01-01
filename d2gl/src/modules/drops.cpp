@@ -2,6 +2,7 @@
 #include "drops.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <sstream>
 
@@ -435,7 +436,16 @@ void Tracker::draw(Canvas& c, int screen_h, int mouse_x, int mouse_y)
 	scroll(0);
 
 	const float left = m_left, top = m_top_y, right = left + m_width, middle = left + m_width / 2.0f;
+	const float px = c.pixel();
+	const auto snap = [&](float v) { return std::floor(v / px + 0.5f) * px; };
 	const auto frame = [&](float x, float y, float w, float h, float line, uint32_t color) {
+		w = snap(x + w);
+		h = snap(y + h);
+		x = snap(x);
+		y = snap(y);
+		w -= x;
+		h -= y;
+		line = (std::max)(px, snap(line));
 		c.rect(x, y, w, line, color);
 		c.rect(x, y + h - line, w, line, color);
 		c.rect(x, y + line, line, h - line * 2.0f, color);
@@ -445,9 +455,11 @@ void Tracker::draw(Canvas& c, int screen_h, int mouse_x, int mouse_y)
 		float x, y, w, h;
 		buttonRect(which, x, y, w, h);
 		const bool hover = active && inButton(which, mouse_x, mouse_y);
-		c.rect(x, y, w, h, back);
+		// the same pixels as the frame around it
+		const float x0 = snap(x), y0 = snap(y), w0 = snap(x + w) - x0, h0 = snap(y + h) - y0;
+		c.rect(x0, y0, w0, h0, back);
 		if (hover)
-			c.rect(x, y, w, h, 0xFFFFFF22);
+			c.rect(x0, y0, w0, h0, 0xFFFFFF22);
 		frame(x, y, w, h, 0.5f, border);
 		c.text(Font::Name, label, x + w / 2.0f, y + h / 2.0f, Align::Center, color);
 	};
@@ -471,7 +483,7 @@ void Tracker::draw(Canvas& c, int screen_h, int mouse_x, int mouse_y)
 		c.text(Font::Title, std::to_string(values[i]), x, top + 79.0f, Align::Center, WHITE);
 		c.text(Font::Small, labels[i], x, top + 94.0f, Align::Center, GOLD);
 	}
-	c.rect(left + 12.0f, top + 107.0f, m_width - 24.0f, 1.0f, 0x8D774CFF);
+	c.rect(left + 12.0f, snap(top + 107.0f), m_width - 24.0f, (std::max)(px, snap(1.0f)), 0x8D774CFF);
 
 	if (m_drops.empty())
 		c.text(Font::Name, "No drops yet", middle, top + HEAD + 30.0f, Align::Center, GREY);
@@ -481,7 +493,7 @@ void Tracker::draw(Canvas& c, int screen_h, int mouse_x, int mouse_y)
 		const float y = top + HEAD - 4.0f + (float)i * ROW;
 		const float fade = d.unidentified ? 0.6f : 1.0f;
 		if (i)
-			c.rect(left + 12.0f, y, m_width - 24.0f, 0.5f, 0x2C2618FF);
+			c.rect(left + 12.0f, snap(y), m_width - 24.0f, px, 0x2C2618FF);
 		if (d.icon.w && d.icon.h) {
 			const float scale = (std::min)(1.0f, (std::min)(30.0f / (float)d.icon.w, 28.0f / (float)d.icon.h));
 			const float w = (float)d.icon.w * scale, h = (float)d.icon.h * scale;
