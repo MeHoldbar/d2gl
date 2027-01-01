@@ -174,7 +174,7 @@ float Font::drawSockets(wchar_t c, glm::vec2 pos, uint32_t color)
 	const int row_count = layout.rows[1] ? 2 : 1;
 	const float height = size + (row_count - 1) * step;
 	// pos.y is the text baseline; the block is centered on the capital letters.
-	const float top = pos.y - m_font_size * 0.35f - height / 2.0f;
+	const float top = pos.y - m_font_size * 0.28f - height / 2.0f;
 
 	m_object->setTexIds({ 0, 0 });
 	m_object->setTexCoord({ 0.0f, 0.0f, 1.0f, 1.0f });
