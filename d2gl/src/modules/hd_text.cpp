@@ -451,6 +451,7 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 		m_object_bg->setExtra(size + padding * 2.0f);
 	} else {
 		font = getFont(16);
+		str = item_box::arrangeLines(str);
 		size = font->getTextSize(str);
 		line_count = font->getLineCount();
 		font_size = font->getFontSize();
@@ -618,7 +619,7 @@ uint32_t HDText::getNormalTextWidth(const wchar_t* str, const int n_chars)
 uint32_t HDText::getFramedTextSize(const wchar_t* str, uint32_t* width, uint32_t* height)
 {
 	const auto font = getFont(m_text_size);
-	const auto size = font->getTextSize(str);
+	const auto size = font->getTextSize(item_box::arrangeLines(str));
 
 	*width = (uint32_t)(size.x + (m_text_size == 1 ? 10 : 0));
 	*height = m_text_size == 1 ? (font->getLineCount() * 18 + 2) : (uint32_t)size.y;

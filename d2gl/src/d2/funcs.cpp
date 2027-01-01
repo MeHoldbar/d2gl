@@ -21,6 +21,7 @@
 #include "common.h"
 #include "helpers.h"
 #include "modules/hd_text.h"
+#include "modules/hd_text/item_box.h"
 #include "modules/motion_prediction.h"
 #include "stubs.h"
 
@@ -455,6 +456,38 @@ void drawSubTextC()
 void levelEntryText()
 {
 	modules::HDText::Instance().startEntryText();
+}
+
+// True when the loot filter plays its own sound for this item, so the game's one would be heard on top of it.
+BOOL __stdcall isItemDropSoundMuted(UnitAny* unit)
+{
+	if (!unit || unit->dwType != UnitType::Item || !getItemText)
+		return FALSE;
+
+	// Filter sounds are not played in town.
+	switch (*level_no) {
+		case 1:
+		case 40:
+		case 75:
+		case 103:
+		case 109: return FALSE;
+	}
+
+	const char* text = getItemText(unit->v110.dwClassId);
+	if (!text)
+		return FALSE;
+	const char* code = text + 0x80;
+	if (item_box::isDropSoundMuted(code, item_box::DropKind::Any))
+		return TRUE;
+
+	const auto data = unit->v110.pItemData;
+	if (!data || (data->dwFlags & 0x10)) // Identified
+		return FALSE;
+	if (data->dwQuality == ItemQuality::Unique)
+		return item_box::isDropSoundMuted(code, item_box::DropKind::Unique);
+	if (data->dwQuality == ItemQuality::Set)
+		return item_box::isDropSoundMuted(code, item_box::DropKind::Set);
+	return FALSE;
 }
 
 }

@@ -14,13 +14,27 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <cstring>
+#include <set>
 #include <sys/stat.h>
 
 namespace d2gl::item_box {
 
 namespace {
+uint64_t muteKey(const char* code, size_t length, DropKind kind)
+{
+	// Codes in the game tables are padded with spaces.
+	uint64_t key = (uint64_t)kind;
+	for (size_t i = 0; i < 4; i++) {
+		const char c = i < length && code[i] != '\0' ? code[i] : ' ';
+		key = key << 8 | (uint8_t)c;
+	}
+	return key;
+}
+
 constexpr const char* STYLE_FILE = "pd2_box_styles.txt";
 Style g_styles[128];
+std::set<uint64_t> g_muted;
 time_t g_file_time = 0;
 time_t g_last_check = 0;
 
@@ -49,6 +63,7 @@ void loadStyles()
 	g_file_time = info.st_mtime;
 	for (auto& style : g_styles)
 		style = Style();
+	g_muted.clear();
 
 	char line[256];
 	while (fgets(line, sizeof(line), file)) {
@@ -56,6 +71,8 @@ void loadStyles()
 		const int id = parseStyleLine(line, style);
 		if (id >= 0)
 			g_styles[id] = style;
+		else
+			parseMuteLine(line);
 	}
 	fclose(file);
 }
@@ -105,8 +122,86 @@ float potionLevel(wchar_t c)
 	return levels[(c - POTION_FIRST) & 7];
 }
 
-float potionHeight(float font_size) { return font_size * 1.05f; }
+float potionHeight(float font_size) { return font_size * 0.92f; }
 float potionWidth(float font_size) { return potionHeight(font_size) * 0.8f; }
+
+uint32_t infusionColor(wchar_t c)
+{
+	// blood, caster, safety, hitpower, vampiric, bountiful, brilliant
+	static const uint32_t colors[7] = { 0xE5342C00, 0x8A4CF500, 0x35B53C00, 0x3D7DF000, 0xEFE9D800, 0xF2B52C00, 0xDCDCD800 };
+	return colors[(c - INFUSION_FIRST) % 7];
+}
+
+bool isInfusionSkull(wchar_t c) { return c == INFUSION_FIRST + 4; }
+float infusionSize(float font_size) { return font_size * 0.96f; }
+float highLevelSize(float font_size) { return font_size * 0.96f; }
+
+const wchar_t* arrangeLines(const wchar_t* str)
+{
+	static wchar_t buffer[1024];
+
+	int length = 0, newline = -1;
+	bool styled = false;
+	for (; str[length] != L'\0'; length++) {
+		if (str[length] == L'\n') {
+			if (newline >= 0)
+				return str;
+			newline = length;
+		} else if (styleCodeLength(str + length))
+			styled = true;
+	}
+	if (!styled || newline < 0 || str[newline + 1] == L'\0' || length >= 1024)
+		return str;
+
+	int start = newline + 1;
+	while (str[start] != L'\0' && !isSocketChar(str[start]) && !(str[start] == L'$' && str[start + 1] >= L'0' && str[start + 1] <= L'9'))
+		start++;
+	if (str[start] == L'\0')
+		return str;
+	while (start > newline + 1 && str[start - 1] == L' ')
+		start--;
+
+	wchar_t* out = buffer;
+	const auto append = [&](int from, int to) {
+		for (int i = from; i < to; i++)
+			*out++ = str[i];
+	};
+	append(0, newline);
+	append(start, length);
+	append(newline, start);
+	*out = L'\0';
+	return buffer;
+}
+
+int parseMuteLine(const char* line)
+{
+	if (strncmp(line, "mute ", 5) != 0)
+		return 0;
+
+	int count = 0;
+	const char* pos = line + 5;
+	while (*pos) {
+		const size_t length = strcspn(pos, " \t\r\n");
+		if (length > 2 && pos[1] == '-' && (pos[0] == 'u' || pos[0] == 's')) {
+			g_muted.insert(muteKey(pos + 2, length - 2, pos[0] == 'u' ? DropKind::Unique : DropKind::Set));
+			count++;
+		} else if (length > 0) {
+			g_muted.insert(muteKey(pos, length, DropKind::Any));
+			count++;
+		}
+		pos += length;
+		pos += strspn(pos, " \t\r\n");
+	}
+	return count;
+}
+
+bool isDropSoundMuted(const char* code, DropKind kind)
+{
+	if (isOnlineGame())
+		return false;
+	loadStyles();
+	return g_muted.count(muteKey(code, 4, kind)) > 0;
+}
 
 int parseStyleLine(const char* line, Style& style)
 {

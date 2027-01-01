@@ -581,6 +581,22 @@ __declspec(naked) void levelEntryTextStub()
 	}
 }
 
+// Replaces the call that looks up an item's drop sound: esi = item, edi = frame out, returns the sound id.
+__declspec(naked) void itemDropSoundStub()
+{
+	__asm
+	{
+		push esi
+		call isItemDropSoundMuted
+		test eax, eax
+		jnz muted
+		jmp itemDropSound_Fn
+	muted:
+		xor eax, eax
+		ret
+	}
+}
+
 __declspec(naked) wchar_t* __fastcall getLevelName(int Level_no)
 {
 	__asm

@@ -69,6 +69,14 @@ glm::vec2 Font::getTextSize(const wchar_t* str, const int max_chars)
 			advance += item_box::potionWidth(m_font_size);
 			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
 				advance += letter_spacing;
+		} else if (item_box::isInfusionChar(str[char_num])) {
+			advance += item_box::infusionSize(m_font_size);
+			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
+				advance += letter_spacing;
+		} else if (item_box::isHighLevelChar(str[char_num])) {
+			advance += item_box::highLevelSize(m_font_size);
+			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
+				advance += letter_spacing;
 		} else if (auto glyph = m_glyph_set->getGlyph(str[char_num])) {
 			advance += glyph->advance * m_scale;
 			if (str[char_num + 1] != L'\n' && str[char_num + 1] != L'\0')
@@ -203,7 +211,7 @@ float Font::drawPotion(wchar_t c, glm::vec2 pos, uint32_t color)
 	m_object->setTexIds({ 0, 0 });
 	// setTexCoord takes the bottom edge first; the shader draws from the top.
 	m_object->setTexCoord({ 0.0f, 1.0f, 1.0f, 0.0f });
-	m_object->setPosition({ pos.x, pos.y - m_font_size * 0.31f - size.y / 2.0f });
+	m_object->setPosition({ pos.x, pos.y - m_font_size * 0.29f - size.y / 2.0f });
 	m_object->setSize(size);
 	m_object->setColor(item_box::potionColor(c) | (color & 0xFF));
 	m_object->setExtra({ item_box::potionLevel(c), 1.0f });
@@ -212,12 +220,34 @@ float Font::drawPotion(wchar_t c, glm::vec2 pos, uint32_t color)
 	return size.x;
 }
 
+float Font::drawInfusion(wchar_t c, glm::vec2 pos, uint32_t color)
+{
+	return drawIcon(item_box::infusionSize(m_font_size), pos, item_box::infusionColor(c) | (color & 0xFF), 10, item_box::isInfusionSkull(c) ? 1.0f : 0.0f);
+}
+
+float Font::drawIcon(float size, glm::vec2 pos, uint32_t color, uint8_t flag, float extra)
+{
+	m_object->setTexIds({ 0, 0 });
+	m_object->setTexCoord({ 0.0f, 1.0f, 1.0f, 0.0f });
+	m_object->setPosition({ pos.x, pos.y - m_font_size * 0.28f - size / 2.0f });
+	m_object->setSize({ size, size });
+	m_object->setColor(color);
+	m_object->setExtra({ extra, 1.0f });
+	m_object->setFlags(flag);
+	App.context->pushObject(m_object);
+	return size;
+}
+
 float Font::drawChar(wchar_t c, glm::vec2 pos, uint32_t color)
 {
 	if (item_box::isSocketChar(c))
 		return drawSockets(c, pos, color);
 	if (item_box::isPotionChar(c))
 		return drawPotion(c, pos, color);
+	if (item_box::isInfusionChar(c))
+		return drawInfusion(c, pos, color);
+	if (item_box::isHighLevelChar(c))
+		return drawIcon(item_box::highLevelSize(m_font_size), pos, color, 11, 0.0f);
 
 	if (auto glyph = m_glyph_set->getGlyph(c)) {
 		if (c == L' ')

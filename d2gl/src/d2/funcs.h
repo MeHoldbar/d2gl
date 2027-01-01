@@ -96,4 +96,6 @@ void drawSubTextB();
 void drawSubTextC();
 void levelEntryText();
 
+BOOL __stdcall isItemDropSoundMuted(UnitAny* unit);
+
 }

@@ -23,6 +23,9 @@ constexpr wchar_t SOCKET_FIRST = 0xE101; // U+E101..U+E106 : 1-6 sockets
 constexpr wchar_t SOCKET_LAST = 0xE106;
 constexpr wchar_t POTION_FIRST = 0xE110; // U+E110 + color * 8 + level : potion bottle, level 1-5
 constexpr wchar_t POTION_LAST = 0xE13F;
+constexpr wchar_t INFUSION_FIRST = 0xE140; // U+E140..U+E146 : craft infusion gems
+constexpr wchar_t INFUSION_LAST = 0xE146;
+constexpr wchar_t HIGH_LEVEL = 0xE150; // double arrow in the text color
 
 struct Style {
 	uint32_t background = 0x000000FF; // RRGGBBAA
@@ -36,6 +39,9 @@ inline bool isStyleCode(wchar_t c) { return c >= STYLE_FIRST && c <= STYLE_LAST;
 inline bool isSocketChar(wchar_t c) { return c >= SOCKET_FIRST && c <= SOCKET_LAST; }
 
 inline bool isPotionChar(wchar_t c) { return c >= POTION_FIRST && c <= POTION_LAST; }
+
+inline bool isInfusionChar(wchar_t c) { return c >= INFUSION_FIRST && c <= INFUSION_LAST; }
+inline bool isHighLevelChar(wchar_t c) { return c == HIGH_LEVEL; }
 
 // Number of characters taken by a style code starting at str, or 0.
 inline int styleCodeLength(const wchar_t* str)
@@ -61,6 +67,23 @@ uint32_t potionColor(wchar_t c);
 float potionLevel(wchar_t c);
 float potionHeight(float font_size);
 float potionWidth(float font_size);
+
+// Infusion gem color (RRGGBB00); the vampiric one is a skull. Infusions and the arrow are square.
+uint32_t infusionColor(wchar_t c);
+bool isInfusionSkull(wchar_t c);
+float infusionSize(float font_size);
+float highLevelSize(float font_size);
+
+// Names are drawn from the last line up, so socket rings and the price at the end of a two-line
+// label would land on the special name. Returns the label with them moved next to the base name.
+// The result is valid until the next call.
+const wchar_t* arrangeLines(const wchar_t* str);
+
+// Items that play a filter sound instead of the game's own drop sound ("mute <code> <code>..." lines).
+// Codes prefixed with "u-" or "s-" only match unidentified unique or set items.
+enum class DropKind { Any, Unique, Set };
+int parseMuteLine(const char* line);
+bool isDropSoundMuted(const char* code, DropKind kind);
 
 // Parses one line: "<number> <background> <border> <text> <thickness>". Returns -1 if it is not a style.
 int parseStyleLine(const char* line, Style& style);

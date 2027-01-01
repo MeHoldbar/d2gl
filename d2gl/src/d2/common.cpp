@@ -117,7 +117,9 @@ getUnitState_t getUnitState_Fn = (getUnitState_t)getProc((DLL_D2COMMON), (-10487
 getUnitRoom_t getUnitRoom = (getUnitRoom_t)getProc((DLL_D2COMMON), (), (), (), (), (), (), (-10846), ());
 getLevelNoByRoom_t getLevelNoByRoom = (getLevelNoByRoom_t)getProc((DLL_D2COMMON), (), (), (), (), (), (), (-10691), ());
 checkIfThrowable_t checkIfThrowable = (checkIfThrowable_t)getProc((DLL_D2COMMON), (), (), (), (), (), (-10711), (), ());
+getItemText_t getItemText = (getItemText_t)getProc((DLL_D2COMMON), (), (), (), (), (), (-10695), (), ());
 isMatchingType_t checkMatchingType = (isMatchingType_t)getProc((DLL_D2COMMON), (), (), (), (), (), (-10744), (), ());
+uintptr_t itemDropSound_Fn = getProc((DLL_D2CLIENT), (), (), (), (), (), (0x81E40), (), ());
 uintptr_t getLevelName_Fn = getProc((DLL_D2CLIENT), (0x88420), (0x839F0), (0x9DC10), (0x61AA0), (0x8B1A0), (0xBE240), (0x18250), (0x53E70));
 
 // d2client + 0x291F8 : 1 2 3 4 (potion keys)
@@ -179,6 +181,16 @@ void initHooks()
 	//if (isVerMin(V_110) && isVerMax(V_113d)) // Moved into PD2 so it applies to ddraw users as well
 	//	sleep_fix.add(PatchType::Nop, getOffset((DLL_D2WIN), (), (0xD075, 0x50FF15C0), (0xC683, 0x50FF15A0), (0x13FA3, 0x50FF15A8), (0xD993, 0x50FF15A8), (0x18A5D, 0x50FF15C8), (0xEDB3, 0x50FF15B8), ()), 6); // Only 1.13c has been updated, the rest are still broken
 	sleep_fix.toggle(true);
+
+	if (isVer(V_113c)) {
+		const auto call = (const uint8_t*)helpers::getProcgetOffset((DLL_D2CLIENT), (), (), (), (), (), (0x827D2), (), ());
+		const uint8_t original[5] = { 0xE8, 0x69, 0xF6, 0xFF, 0xFF };
+		if (call && memcmp(call, original, sizeof(original)) == 0) {
+			Patch item_drop_sound = Patch();
+			item_drop_sound.add(PatchType::Call, getOffset((DLL_D2CLIENT), (), (), (), (), (), (0x827D2), (), ()), 5, (uintptr_t)itemDropSoundStub);
+			item_drop_sound.toggle(true);
+		}
+	}
 
 	Patch automap_loop = Patch();
 	automap_loop.add(PatchType::Call, getOffset((DLL_D2CLIENT, 0xE84DDFFF), (0x27943, 0xE8785606), (0x2DCC3, 0xE808A705), (0x5AB5E, 0xE8BDD2FF), (0x52B3E), (0x405DE), (0x6269E, 0xE84DD3FF), (0x7343E), (0x5AD87, 0xE894C7FF)), 5, (uintptr_t)automapDrawBeginStub);

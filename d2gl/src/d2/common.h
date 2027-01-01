@@ -44,6 +44,7 @@ typedef Room1*(__stdcall* getUnitRoom_t)(UnitAny* unit);
 typedef int(__stdcall* getLevelNoByRoom_t)(Room1* room);
 typedef int(__stdcall* checkIfThrowable_t)(UnitAny* pItem);
 typedef BOOL(__stdcall* isMatchingType_t)(UnitAny* pItem, int nType);
+typedef const char*(__stdcall* getItemText_t)(DWORD class_id);
 
 typedef void(__stdcall* clearScreen_t)(bool partial);
 typedef void(__stdcall* drawImage_t)(CellContext* cell, int x, int y, uint32_t gamma, int draw_mode, uint8_t* palette);
@@ -88,6 +89,8 @@ extern UnitAny* player_unit;
 extern UnitAny* selected_item;
 extern wchar_t* hovered_monster_name;
 extern int* level_no;
+extern uintptr_t itemDropSound_Fn;
+extern getItemText_t getItemText;
 extern NPCDialog* gold_dialog;
 
 extern void* alt_item_pos;

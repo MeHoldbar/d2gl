@@ -159,6 +159,43 @@ void main()
 			FragColor = vec4(color, v_Color1.a * smoothstep(aa * 0.5, -aa * 0.5, min(glass, cork)));
 		}
 		break;
+		case 10u: {
+			vec2 p = v_TexCoord * 20.0;
+			float aa = 0.75 * length(fwidth(p));
+			vec2 q = p - vec2(10.0);
+			float r = length(q);
+			vec3 color = mix(vec3(0.07, 0.043, 0.016), vec3(0.85, 0.627, 0.29), smoothstep(aa * 0.5, -aa * 0.5, abs(r - 8.1) - 1.0));
+			color = mix(color, vec3(0.14, 0.08, 0.02), smoothstep(-aa * 0.5, aa * 0.5, r - 9.1));
+			vec3 fill = v_Color1.rgb;
+			float shape;
+			if (v_Extra.x > 0.5) {
+			vec2 e = vec2(abs(q.x), p.y);
+			shape = min((length((p - vec2(10.0, 9.0)) / vec2(4.9, 4.4)) - 1.0) * 4.4, max(e.x - 3.0, abs(p.y - 12.6) - 2.2));
+			float hole = min(length(e - vec2(2.0, 9.6)) - 1.45, max(abs(p.y - 12.1) - 0.8, e.x - (p.y - 11.2) * 0.5));
+			fill = mix(fill, vec3(0.07, 0.043, 0.016), smoothstep(aa * 0.5, -aa * 0.5, hole));
+			} else {
+			vec2 a = abs(q);
+			shape = max(max(a.x, a.y) - 5.6, (a.x + a.y - 8.0) * 0.7071);
+			float light = max(p.x - 12.4 + 0.14 * (p.y - 4.4), p.y - 8.0 - 0.81 * max(0.0, 8.1 - p.x));
+			float dark = 12.0 + 0.13 * max(0.0, a.x - 2.5) - p.y;
+			fill = mix(fill, mix(v_Color1.rgb, vec3(1.0), 0.52), smoothstep(aa * 0.5, -aa * 0.5, light));
+			fill = mix(fill, v_Color1.rgb * 0.55, smoothstep(aa * 0.5, -aa * 0.5, dark));
+		}
+			color = mix(color, fill, smoothstep(aa * 0.5, -aa * 0.5, shape));
+			FragColor = vec4(color, v_Color1.a * smoothstep(aa * 0.5, -aa * 0.5, r - 9.6));
+		}
+		break;
+		case 11u: {
+			vec2 p = v_TexCoord * 20.0;
+			float aa = 0.75 * length(fwidth(p));
+			vec2 q = vec2(abs(p.x - 10.0), p.y - 4.5);
+			vec2 s = vec2(0.7071);
+			float upper = length(q - s * clamp(dot(q, s), 0.0, 8.485));
+			q.y -= 6.0;
+			float lower = length(q - s * clamp(dot(q, s), 0.0, 8.485));
+			FragColor = vec4(v_Color1.rgb, v_Color1.a * smoothstep(aa * 0.5, -aa * 0.5, min(upper, lower) - 1.4));
+		}
+		break;
 	}
 
 	if (v_Flags.x != 3u) {

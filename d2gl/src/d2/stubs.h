@@ -54,6 +54,8 @@ void unitHoverMidPatch();
 void unitHoverEndPatch();
 
 void drawInvItemPatch();
+
+void itemDropSoundStub();
 void drawInvItemPatchEDI();
 void drawInvItemPatchESI();
 

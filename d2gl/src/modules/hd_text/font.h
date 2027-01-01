@@ -91,6 +91,8 @@ private:
 	float drawChar(wchar_t c, glm::vec2 pos, uint32_t color);
 	float drawSockets(wchar_t c, glm::vec2 pos, uint32_t color);
 	float drawPotion(wchar_t c, glm::vec2 pos, uint32_t color);
+	float drawInfusion(wchar_t c, glm::vec2 pos, uint32_t color);
+	float drawIcon(float size, glm::vec2 pos, uint32_t color, uint8_t flag, float extra);
 
 #ifdef _HDTEXT
 public:
