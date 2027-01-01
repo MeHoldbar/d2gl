@@ -1,0 +1,34 @@
+name: Build
+
+# Builds glide3x.dll (Release|Win32) with MSVC and attaches it to the run.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  msvc:
+    name: MSVC Release|Win32
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build
+        # The post-build step copies the output into $(DIABLO_DEBUG_FOLDER); point it at a scratch directory.
+        shell: pwsh
+        run: |
+          $env:DIABLO_DEBUG_FOLDER = Join-Path $env:RUNNER_TEMP 'diablo'
+          New-Item -ItemType Directory -Force -Path $env:DIABLO_DEBUG_FOLDER | Out-Null
+          msbuild d2gl.sln /m /t:glide3x /p:Configuration=Release /p:Platform=Win32
+
+      - name: Upload glide3x.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: glide3x-${{ github.ref_name }}
+          path: bin/Release/glide3x.dll
+          if-no-files-found: error
