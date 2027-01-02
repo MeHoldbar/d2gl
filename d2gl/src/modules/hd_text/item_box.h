@@ -32,6 +32,7 @@ struct Style {
 	uint32_t border = 0x00000000;
 	uint32_t text = 0xFFFFFFFF;
 	float thickness = 1.0f;
+	float scale = 1.0f; // text, box and clickable area, 0.4 - 1.5
 	bool valid = false;
 };
 
@@ -85,13 +86,17 @@ enum class DropKind { Any, Unique, Set };
 int parseMuteLine(const char* line);
 bool isDropSoundMuted(const char* code, DropKind kind);
 
-// Parses one line: "<number> <background> <border> <text> <thickness>". Returns -1 if it is not a style.
+// Parses one line: "<number> <background> <border> <text> <thickness> [scale in percent]". Returns -1 if it is not a style.
 int parseStyleLine(const char* line, Style& style);
 
 // Parses "size <width> <height>".
 bool parseSizeLine(const char* line, ExtraSize& extra);
 // Extra room for this label, zero when it has no box style.
 ExtraSize getExtraSize(const wchar_t* str);
+// Size of this label's text and box, 1 when it has no box style.
+float getScale(const wchar_t* str);
+// Height the game reserves for a label.
+inline int labelHeight(int line_count, int extra_height, float scale) { return (int)((float)(line_count * 18 + 2 + extra_height) * scale + 0.5f); }
 
 // Style by number, or nullptr when it is missing or the game is online.
 const Style* getStyle(int id);

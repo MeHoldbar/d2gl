@@ -431,6 +431,7 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 	// rectColor = 140, rectTransparency = 5, dwColor = 0   alt item hovered
 
 	float font_size;
+	float label_scale = 1.0f;
 	int line_count = 0;
 	auto font = getFont(m_text_size);
 	const auto text_color = g_text_colors.at(getColor(color));
@@ -452,13 +453,17 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 	} else {
 		font = getFont(16);
 		str = item_box::arrangeLines(str);
+		label_scale = item_box::getScale(str);
+		font->setSize(label_scale);
 		size = font->getTextSize(str);
 		line_count = font->getLineCount();
 		font_size = font->getFontSize();
 
 		// Dont draw over the mana globe
-		if (x + size.x > 957 && y > 494)
+		if (x + size.x > 957 && y > 494) {
+			font->setSize();
 			return true;
+		}
 
 		padding = { 3.4f, glm::max(1.4f, (18.0f - font_size) / 2.0f) };
 		back_pos = { (float)x + 5.0f, (float)y - size.y };
@@ -491,8 +496,15 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 		// The game places the label by its bottom line, so a taller box grows upwards.
 		const auto extra = item_box::getExtraSize(str);
 		padding += glm::vec2((float)extra.width, (float)extra.height) / 2.0f;
-		back_pos.y -= (float)extra.height;
-		text_pos.y -= (float)extra.height;
+		if (label_scale == 1.0f) {
+			back_pos.y -= (float)extra.height;
+			text_pos.y -= (float)extra.height;
+		} else {
+			const float box_height = (float)item_box::labelHeight(line_count, extra.height, label_scale) - 2.0f;
+			padding = { (pad_x + (float)extra.width / 2.0f) * label_scale, (box_height - size.y) / 2.0f };
+			back_pos.y = (float)y + 0.75f - box_height;
+			text_pos.y = back_pos.y + font_size;
+		}
 		// On whole screen pixels, so the border keeps its width while the screen scrolls.
 		const glm::vec2 scale = { App.viewport.size.x ? (float)App.viewport.size.x / (float)App.game.size.x : 1.0f, App.viewport.size.y ? (float)App.viewport.size.y / (float)App.game.size.y : 1.0f };
 		const glm::vec2 snapped = glm::round(back_pos * scale) / scale;
@@ -525,6 +537,7 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 		font->drawText(str, text_pos + padding, style->text, true);
 		font->setBadgeColor(0);
 		font->setSingleColor(false);
+		font->setSize();
 		return true;
 	}
 
@@ -638,8 +651,9 @@ uint32_t HDText::getFramedTextSize(const wchar_t* str, uint32_t* width, uint32_t
 	if (m_text_size == 1) {
 		// Ground labels: the game uses this size for both the spacing and the clickable area.
 		const auto extra = item_box::getExtraSize(str);
-		*width += extra.width;
-		*height += extra.height;
+		const float scale = item_box::getScale(str);
+		*width = (uint32_t)((float)(*width + extra.width) * scale + 0.5f);
+		*height = item_box::labelHeight(font->getLineCount(), extra.height, scale);
 	}
 	m_last_text_width = *width;
 	m_last_text_height = *height;

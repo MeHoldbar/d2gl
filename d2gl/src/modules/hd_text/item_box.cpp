@@ -198,6 +198,12 @@ ExtraSize getExtraSize(const wchar_t* str)
 	return getStyle(findStyle(str)) ? g_extra : ExtraSize();
 }
 
+float getScale(const wchar_t* str)
+{
+	const auto style = getStyle(findStyle(str));
+	return style ? style->scale : 1.0f;
+}
+
 bool isDropSoundMuted(const char* code, DropKind kind)
 {
 	if (isOnlineGame())
@@ -211,10 +217,11 @@ int parseStyleLine(const char* line, Style& style)
 	int id = -1;
 	unsigned int background = 0, border = 0, text = 0;
 	float thickness = 1.0f;
+	int scale = 100;
 #ifdef _MSC_VER
-	const int count = sscanf_s(line, " %d %8x %8x %8x %f", &id, &background, &border, &text, &thickness);
+	const int count = sscanf_s(line, " %d %8x %8x %8x %f %d", &id, &background, &border, &text, &thickness, &scale);
 #else
-	const int count = sscanf(line, " %d %8x %8x %8x %f", &id, &background, &border, &text, &thickness);
+	const int count = sscanf(line, " %d %8x %8x %8x %f %d", &id, &background, &border, &text, &thickness, &scale);
 #endif
 	if (count < 4 || id < 0 || id > 127)
 		return -1;
@@ -223,6 +230,7 @@ int parseStyleLine(const char* line, Style& style)
 	style.border = border;
 	style.text = text;
 	style.thickness = thickness < 0.0f ? 0.0f : (thickness > 4.0f ? 4.0f : thickness);
+	style.scale = (float)(scale < 40 ? 40 : (scale > 150 ? 150 : scale)) / 100.0f;
 	style.valid = true;
 	return id;
 }
