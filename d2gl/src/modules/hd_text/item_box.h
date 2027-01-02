@@ -35,6 +35,12 @@ struct Style {
 	bool valid = false;
 };
 
+// Room added around the text of every box, in game pixels. Also grows the clickable area.
+struct ExtraSize {
+	int width = 0;
+	int height = 0;
+};
+
 inline bool isStyleCode(wchar_t c) { return c >= STYLE_FIRST && c <= STYLE_LAST; }
 inline bool isSocketChar(wchar_t c) { return c >= SOCKET_FIRST && c <= SOCKET_LAST; }
 
@@ -81,6 +87,11 @@ bool isDropSoundMuted(const char* code, DropKind kind);
 
 // Parses one line: "<number> <background> <border> <text> <thickness>". Returns -1 if it is not a style.
 int parseStyleLine(const char* line, Style& style);
+
+// Parses "size <width> <height>".
+bool parseSizeLine(const char* line, ExtraSize& extra);
+// Extra room for this label, zero when it has no box style.
+ExtraSize getExtraSize(const wchar_t* str);
 
 // Style by number, or nullptr when it is missing or the game is online.
 const Style* getStyle(int id);

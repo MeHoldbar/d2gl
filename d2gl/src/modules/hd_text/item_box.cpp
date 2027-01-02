@@ -35,6 +35,7 @@ uint64_t muteKey(const char* code, size_t length, DropKind kind)
 constexpr const char* STYLE_FILE = "pd2_box_styles.txt";
 Style g_styles[128];
 std::set<uint64_t> g_muted;
+ExtraSize g_extra;
 time_t g_file_time = 0;
 time_t g_last_check = 0;
 
@@ -64,6 +65,7 @@ void loadStyles()
 	for (auto& style : g_styles)
 		style = Style();
 	g_muted.clear();
+	g_extra = ExtraSize();
 
 	char line[256];
 	while (fgets(line, sizeof(line), file)) {
@@ -71,7 +73,7 @@ void loadStyles()
 		const int id = parseStyleLine(line, style);
 		if (id >= 0)
 			g_styles[id] = style;
-		else
+		else if (!parseSizeLine(line, g_extra))
 			parseMuteLine(line);
 	}
 	fclose(file);
@@ -175,6 +177,25 @@ int parseMuteLine(const char* line)
 		pos += strspn(pos, " \t\r\n");
 	}
 	return count;
+}
+
+bool parseSizeLine(const char* line, ExtraSize& extra)
+{
+	int width = 0, height = 0;
+#ifdef _MSC_VER
+	if (sscanf_s(line, "size %d %d", &width, &height) != 2)
+#else
+	if (sscanf(line, "size %d %d", &width, &height) != 2)
+#endif
+		return false;
+	const auto limit = [](int value) { return value < 0 ? 0 : (value > 20 ? 20 : value); };
+	extra = { limit(width), limit(height) };
+	return true;
+}
+
+ExtraSize getExtraSize(const wchar_t* str)
+{
+	return getStyle(findStyle(str)) ? g_extra : ExtraSize();
 }
 
 bool isDropSoundMuted(const char* code, DropKind kind)

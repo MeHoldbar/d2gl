@@ -488,6 +488,11 @@ bool HDText::drawRectangledText(const wchar_t* str, int x, int y, uint32_t rect_
 		text_pos.x += padding.x - pad_x;
 		back_pos.x += padding.x - pad_x;
 		padding.x = pad_x;
+		// The game places the label by its bottom line, so a taller box grows upwards.
+		const auto extra = item_box::getExtraSize(str);
+		padding += glm::vec2((float)extra.width, (float)extra.height) / 2.0f;
+		back_pos.y -= (float)extra.height;
+		text_pos.y -= (float)extra.height;
 		// On whole screen pixels, so the border keeps its width while the screen scrolls.
 		const glm::vec2 scale = { App.viewport.size.x ? (float)App.viewport.size.x / (float)App.game.size.x : 1.0f, App.viewport.size.y ? (float)App.viewport.size.y / (float)App.game.size.y : 1.0f };
 		const glm::vec2 snapped = glm::round(back_pos * scale) / scale;
@@ -630,6 +635,12 @@ uint32_t HDText::getFramedTextSize(const wchar_t* str, uint32_t* width, uint32_t
 
 	*width = (uint32_t)(size.x + (m_text_size == 1 ? 10 : 0));
 	*height = m_text_size == 1 ? (font->getLineCount() * 18 + 2) : (uint32_t)size.y;
+	if (m_text_size == 1) {
+		// Ground labels: the game uses this size for both the spacing and the clickable area.
+		const auto extra = item_box::getExtraSize(str);
+		*width += extra.width;
+		*height += extra.height;
+	}
 	m_last_text_width = *width;
 	m_last_text_height = *height;
 
