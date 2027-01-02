@@ -308,22 +308,24 @@ void Tracker::onGround(const ItemInfo& item, bool is_new)
 
 	if (item.kind == 'u' || item.kind == 's') {
 		if (item.identified) {
-			if (const auto e = findNamed(item))
+			if (const auto e = findNamed(item)) {
 				addEntry(*e, item, 1);
-			return;
-		}
-		for (const auto& e : m_entries) {
-			if (e.kind != item.kind || (e.eth_only && !item.ethereal) || std::find(e.codes.begin(), e.codes.end(), item.code) == e.codes.end())
-				continue;
-			if (e.solo)
-				addEntry(e, item, 1);
-			else {
-				const std::string base = item.ethereal ? "Ethereal " + e.sub : e.sub;
-				add(std::string("?") + item.kind + ":" + item.code + (item.ethereal ? ":eth" : ""), 1, true, item.id, e.icon, e.color, (item.kind == 'u' ? "Unique " : "Set ") + base, "Not identified");
+				return;
 			}
-			return;
+		} else {
+			for (const auto& e : m_entries) {
+				if (e.kind != item.kind || (e.eth_only && !item.ethereal) || std::find(e.codes.begin(), e.codes.end(), item.code) == e.codes.end())
+					continue;
+				if (e.solo)
+					addEntry(e, item, 1);
+				else {
+					const std::string base = item.ethereal ? "Ethereal " + e.sub : e.sub;
+					add(std::string("?") + item.kind + ":" + item.code + (item.ethereal ? ":eth" : ""), 1, true, item.id, e.icon, e.color, (item.kind == 'u' ? "Unique " : "Set ") + base, "Not identified");
+				}
+				return;
+			}
 		}
-		// not a chosen unique: a code rule may still want it (none do today)
+		// not a chosen unique: a code rule may still want it
 	}
 	for (const auto& e : m_entries) {
 		if (std::find(e.codes.begin(), e.codes.end(), item.code) == e.codes.end())
