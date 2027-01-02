@@ -26,7 +26,8 @@ constexpr wchar_t POTION_LAST = 0xE13F;
 constexpr wchar_t INFUSION_FIRST = 0xE140; // U+E140..U+E146 : craft infusion gems
 constexpr wchar_t INFUSION_LAST = 0xE146;
 constexpr wchar_t SKILL_CHIP = 0xE160; // the word after it is drawn as a badge in the text color
-constexpr wchar_t RUNEWORD_CHIP = 0xE161; // same, in yellow
+constexpr wchar_t RUNEWORD_CHIP = 0xE161; // same, in its own color
+constexpr wchar_t PRICE_CHIP = 0xE162; // same, in its own color
 constexpr wchar_t HIGH_LEVEL_CHAR = 0xE150; // double arrow in the text color
 
 struct Style {
@@ -61,6 +62,11 @@ inline int styleCodeLength(const wchar_t* str)
 // Number of characters in a badge starting at str (marker included), or 0. It ends at a space or any code.
 int chipLength(const wchar_t* str);
 
+// Badge colors, changed with a "chips <runeword> <price>" line (RRGGBBAA).
+bool parseChipLine(const char* line, uint32_t colors[2]);
+uint32_t runewordColor();
+uint32_t priceColor();
+
 // Color of the text cut out of a badge: the box color, or near black when that is too close to the badge.
 uint32_t cutColor(uint32_t background, uint32_t text);
 
@@ -85,7 +91,7 @@ float highLevelSize(float font_size);
 
 // Names are drawn from the last line up, so socket rings and the price at the end of a two-line
 // label would land on the special name. Returns the label with them moved next to the base name.
-// The result is valid until the next call.
+// The runeword badge goes before the price. The result is valid until the next call.
 const wchar_t* arrangeLines(const wchar_t* str);
 
 // Items that play a filter sound instead of the game's own drop sound ("mute <code> <code>..." lines).

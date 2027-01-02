@@ -36,6 +36,8 @@ constexpr const char* STYLE_FILE = "pd2_box_styles.txt";
 Style g_styles[128];
 std::set<uint64_t> g_muted;
 ExtraSize g_extra;
+constexpr uint32_t CHIP_COLORS[2] = { 0x00F0BEFF, 0xFFC94AFF };
+uint32_t g_chips[2] = { CHIP_COLORS[0], CHIP_COLORS[1] };
 time_t g_file_time = 0;
 time_t g_last_check = 0;
 
@@ -66,6 +68,7 @@ void loadStyles()
 		style = Style();
 	g_muted.clear();
 	g_extra = ExtraSize();
+	g_chips[0] = CHIP_COLORS[0], g_chips[1] = CHIP_COLORS[1];
 
 	char line[256];
 	while (fgets(line, sizeof(line), file)) {
@@ -73,7 +76,7 @@ void loadStyles()
 		const int id = parseStyleLine(line, style);
 		if (id >= 0)
 			g_styles[id] = style;
-		else if (!parseSizeLine(line, g_extra))
+		else if (!parseSizeLine(line, g_extra) && !parseChipLine(line, g_chips))
 			parseMuteLine(line);
 	}
 	fclose(file);
@@ -92,13 +95,29 @@ int findStyle(const wchar_t* str)
 
 int chipLength(const wchar_t* str)
 {
-	if (str[0] != SKILL_CHIP && str[0] != RUNEWORD_CHIP)
+	if (str[0] != SKILL_CHIP && str[0] != RUNEWORD_CHIP && str[0] != PRICE_CHIP)
 		return 0;
 	int length = 1;
 	while (str[length] > L' ' && str[length] != 0xFF && !(str[length] >= 0xE000 && str[length] <= 0xF8FF))
 		length++;
 	return length;
 }
+
+bool parseChipLine(const char* line, uint32_t colors[2])
+{
+	unsigned int runeword = 0, price = 0;
+#ifdef _MSC_VER
+	if (sscanf_s(line, "chips %8x %8x", &runeword, &price) != 2)
+#else
+	if (sscanf(line, "chips %8x %8x", &runeword, &price) != 2)
+#endif
+		return false;
+	colors[0] = runeword, colors[1] = price;
+	return true;
+}
+
+uint32_t runewordColor() { return g_chips[0]; }
+uint32_t priceColor() { return g_chips[1]; }
 
 uint32_t cutColor(uint32_t background, uint32_t text)
 {
@@ -137,9 +156,40 @@ bool isInfusionSkull(wchar_t c) { return c == INFUSION_FIRST + 4; }
 float infusionSize(float font_size) { return font_size * 0.96f; }
 float highLevelSize(float font_size) { return font_size * 0.96f; }
 
+namespace {
+// Runeword badge in front of the price one.
+const wchar_t* arrangeChips(const wchar_t* str)
+{
+	static wchar_t buffer[1024];
+	int price = -1, runeword = -1, length = 0;
+	for (; str[length] != L'\0'; length++) {
+		if (str[length] == PRICE_CHIP && price < 0)
+			price = length;
+		else if (str[length] == RUNEWORD_CHIP)
+			runeword = length;
+	}
+	if (price < 0 || runeword < price || length >= 1024)
+		return str;
+
+	const int size = chipLength(str + runeword);
+	wchar_t* out = buffer;
+	const auto append = [&](int from, int to) {
+		for (int i = from; i < to; i++)
+			*out++ = str[i];
+	};
+	append(0, price);
+	append(runeword, runeword + size);
+	append(price, runeword);
+	append(runeword + size, length);
+	*out = L'\0';
+	return buffer;
+}
+}
+
 const wchar_t* arrangeLines(const wchar_t* str)
 {
 	static wchar_t buffer[1024];
+	str = arrangeChips(str);
 
 	int length = 0, newline = -1;
 	bool styled = false;
@@ -155,7 +205,7 @@ const wchar_t* arrangeLines(const wchar_t* str)
 		return str;
 
 	int start = newline + 1;
-	while (str[start] != L'\0' && !isSocketChar(str[start]) && !(str[start] == L'$' && str[start + 1] >= L'0' && str[start + 1] <= L'9'))
+	while (str[start] != L'\0' && !isSocketChar(str[start]) && !chipLength(str + start) && !(str[start] == L'$' && str[start + 1] >= L'0' && str[start + 1] <= L'9'))
 		start++;
 	if (str[start] == L'\0')
 		return str;

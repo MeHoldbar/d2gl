@@ -215,9 +215,10 @@ float Font::chipWidth(const wchar_t* str, int length)
 float Font::drawChip(const wchar_t* str, int length, glm::vec2 pos, uint32_t color)
 {
 	const float advance = chipWidth(str, length);
-	const bool runeword = str[0] == item_box::RUNEWORD_CHIP;
-	const uint32_t fill = runeword ? (0xFFC94A00 | (color & 0xFF)) : color;
-	const uint32_t cut = runeword ? 0x1A140000 : (m_badge_color ? m_badge_color : (item_box::isDark(color) ? 0xFFFFFF00 : 0x00000000));
+	const bool own_color = str[0] != item_box::SKILL_CHIP;
+	const uint32_t chip_color = str[0] == item_box::PRICE_CHIP ? item_box::priceColor() : item_box::runewordColor();
+	const uint32_t fill = own_color ? ((chip_color & 0xFFFFFF00) | (color & 0xFF)) : color;
+	const uint32_t cut = own_color ? (item_box::isDark(chip_color) ? 0xFFFFFF00 : 0x1A140000) : (m_badge_color ? m_badge_color : (item_box::isDark(color) ? 0xFFFFFF00 : 0x00000000));
 
 	// Whole screen pixels keep the edges sharp; one pixel less at the corners rounds them.
 	const glm::vec2 scale = { App.viewport.size.x ? (float)App.viewport.size.x / (float)App.game.size.x : 1.0f, App.viewport.size.y ? (float)App.viewport.size.y / (float)App.game.size.y : 1.0f };
