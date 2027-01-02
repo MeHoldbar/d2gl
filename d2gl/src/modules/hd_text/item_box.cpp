@@ -90,6 +90,23 @@ int findStyle(const wchar_t* str)
 	return found;
 }
 
+int chipLength(const wchar_t* str)
+{
+	if (str[0] != SKILL_CHIP && str[0] != RUNEWORD_CHIP)
+		return 0;
+	int length = 1;
+	while (str[length] > L' ' && str[length] != 0xFF && !(str[length] >= 0xE000 && str[length] <= 0xF8FF))
+		length++;
+	return length;
+}
+
+uint32_t cutColor(uint32_t background, uint32_t text)
+{
+	const auto light = [](uint32_t color) { return (float)((color >> 24) & 0xFF) * 0.299f + (float)((color >> 16) & 0xFF) * 0.587f + (float)((color >> 8) & 0xFF) * 0.114f; };
+	const float difference = light(text) - light(background);
+	return (difference > 0.0f ? difference : -difference) < 125.0f && light(text) > 125.0f ? 0x1A1414FF : background | 0xFF;
+}
+
 int socketCount(wchar_t c) { return isSocketChar(c) ? c - SOCKET_FIRST + 1 : 0; }
 float socketSize(float font_size) { return font_size * 0.96f; }
 

@@ -53,6 +53,13 @@ glm::vec2 Font::getTextSize(const wchar_t* str, const int max_chars)
 				continue;
 			}
 		}
+		if (const int length = item_box::chipLength(str + char_num)) {
+			advance += chipWidth(str + char_num, length);
+			char_num += length;
+			if (str[char_num] != L'\n' && str[char_num] != L'\0')
+				advance += letter_spacing;
+			continue;
+		}
 		if (str[char_num] == L'\n') {
 			m_line_width[line_num] = advance;
 			m_text_size.x = glm::max(m_text_size.x, advance);
@@ -158,6 +165,11 @@ void Font::drawText(const wchar_t* str, glm::vec2 pos, uint32_t color, bool fram
 				continue;
 			}
 		}
+		if (const int length = item_box::chipLength(str + char_num)) {
+			offset.x += drawChip(str + char_num, length, pos + offset, char_color) + letter_spacing;
+			char_num += length;
+			continue;
+		}
 		if (str[char_num] == L'\n') {
 			offset.x = text_offset.x;
 			offset.y -= line_height;
@@ -175,6 +187,68 @@ void Font::drawText(const wchar_t* str, glm::vec2 pos, uint32_t color, bool fram
 		char_num++;
 	}
 	m_line_count = 0;
+}
+
+// Skill and runeword badges: small text on a filled box as tall as the socket badge.
+constexpr float CHIP_TEXT = 0.76f; // text size, relative to the label
+constexpr float CHIP_MARGIN = 0.34f; // before the badge
+constexpr float CHIP_PADDING = 0.32f;
+constexpr float CHIP_DIGIT_GAP = 0.16f; // between the level and the skill
+
+inline wchar_t chipChar(wchar_t c) { return c >= L'a' && c <= L'z' ? (wchar_t)(c - 32) : c; }
+inline bool isChipGap(const wchar_t* str, int i) { return i == 1 && str[1] >= L'0' && str[1] <= L'9' && str[2] > L'9'; }
+
+float Font::chipWidth(const wchar_t* str, int length)
+{
+	float width = (CHIP_MARGIN + CHIP_PADDING * 2.0f) * m_font_size;
+	for (int i = 1; i < length; i++) {
+		if (const auto glyph = m_glyph_set->getGlyph(chipChar(str[i])))
+			width += glyph->advance * m_scale * CHIP_TEXT;
+		if (i + 1 < length)
+			width += getLetterSpacing() * CHIP_TEXT;
+		if (isChipGap(str, i))
+			width += CHIP_DIGIT_GAP * m_font_size;
+	}
+	return width;
+}
+
+float Font::drawChip(const wchar_t* str, int length, glm::vec2 pos, uint32_t color)
+{
+	const float advance = chipWidth(str, length);
+	const bool runeword = str[0] == item_box::RUNEWORD_CHIP;
+	const uint32_t fill = runeword ? (0xFFC94A00 | (color & 0xFF)) : color;
+	const uint32_t cut = runeword ? 0x1A140000 : (m_badge_color ? m_badge_color : (item_box::isDark(color) ? 0xFFFFFF00 : 0x00000000));
+
+	// Whole screen pixels keep the edges sharp; one pixel less at the corners rounds them.
+	const glm::vec2 scale = { App.viewport.size.x ? (float)App.viewport.size.x / (float)App.game.size.x : 1.0f, App.viewport.size.y ? (float)App.viewport.size.y / (float)App.game.size.y : 1.0f };
+	const float height = item_box::socketSize(m_font_size);
+	const glm::vec2 from = glm::round(glm::vec2(pos.x + CHIP_MARGIN * m_font_size, pos.y - m_font_size * 0.28f - height / 2.0f) * scale) / scale;
+	const glm::vec2 size = glm::round(glm::vec2(advance - CHIP_MARGIN * m_font_size, height) * scale) / scale;
+	const glm::vec2 pixel = 1.0f / scale;
+
+	const auto rect = [&](glm::vec2 rect_pos, glm::vec2 rect_size) {
+		m_object->setTexIds({ 0, 0 });
+		m_object->setPosition(rect_pos);
+		m_object->setSize(rect_size);
+		m_object->setColor(fill, 1);
+		m_object->setFlags(2);
+		App.context->pushObject(m_object);
+	};
+	rect({ from.x + pixel.x, from.y }, { size.x - pixel.x * 2.0f, size.y });
+	rect({ from.x, from.y + pixel.y }, { pixel.x, size.y - pixel.y * 2.0f });
+	rect({ from.x + size.x - pixel.x, from.y + pixel.y }, { pixel.x, size.y - pixel.y * 2.0f });
+
+	const float font_size = m_font_size, glyph_scale = m_scale, smoothness = m_smoothness, spacing = getLetterSpacing();
+	const uint8_t shadow = m_shadow_level;
+	m_font_size *= CHIP_TEXT, m_scale *= CHIP_TEXT, m_smoothness *= CHIP_TEXT, m_shadow_level = 0;
+	glm::vec2 text = { pos.x + (CHIP_MARGIN + CHIP_PADDING) * font_size, pos.y - font_size * 0.28f * (1.0f - CHIP_TEXT) };
+	for (int i = 1; i < length; i++) {
+		text.x += drawChar(chipChar(str[i]), text, (cut & 0xFFFFFF00) | (color & 0xFF)) + spacing * CHIP_TEXT;
+		if (isChipGap(str, i))
+			text.x += CHIP_DIGIT_GAP * font_size;
+	}
+	m_font_size = font_size, m_scale = glyph_scale, m_smoothness = smoothness, m_shadow_level = shadow;
+	return advance;
 }
 
 float Font::drawSockets(wchar_t c, glm::vec2 pos, uint32_t color)

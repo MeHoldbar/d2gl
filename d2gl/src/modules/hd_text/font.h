@@ -91,6 +91,8 @@ public:
 
 private:
 	float drawChar(wchar_t c, glm::vec2 pos, uint32_t color);
+	float chipWidth(const wchar_t* str, int length);
+	float drawChip(const wchar_t* str, int length, glm::vec2 pos, uint32_t color);
 	float drawSockets(wchar_t c, glm::vec2 pos, uint32_t color);
 	float drawPotion(wchar_t c, glm::vec2 pos, uint32_t color);
 	float drawInfusion(wchar_t c, glm::vec2 pos, uint32_t color);

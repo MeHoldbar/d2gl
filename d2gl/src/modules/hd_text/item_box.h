@@ -25,6 +25,8 @@ constexpr wchar_t POTION_FIRST = 0xE110; // U+E110 + color * 8 + level : potion 
 constexpr wchar_t POTION_LAST = 0xE13F;
 constexpr wchar_t INFUSION_FIRST = 0xE140; // U+E140..U+E146 : craft infusion gems
 constexpr wchar_t INFUSION_LAST = 0xE146;
+constexpr wchar_t SKILL_CHIP = 0xE160; // the word after it is drawn as a badge in the text color
+constexpr wchar_t RUNEWORD_CHIP = 0xE161; // same, in yellow
 constexpr wchar_t HIGH_LEVEL_CHAR = 0xE150; // double arrow in the text color
 
 struct Style {
@@ -55,6 +57,12 @@ inline int styleCodeLength(const wchar_t* str)
 {
 	return str[0] == 0xFF && str[1] == L'c' && isStyleCode(str[2]) ? 3 : 0;
 }
+
+// Number of characters in a badge starting at str (marker included), or 0. It ends at a space or any code.
+int chipLength(const wchar_t* str);
+
+// Color of the text cut out of a badge: the box color, or near black when that is too close to the badge.
+uint32_t cutColor(uint32_t background, uint32_t text);
 
 // Last style code in the string, or -1.
 int findStyle(const wchar_t* str);
